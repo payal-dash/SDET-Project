@@ -1,0 +1,23 @@
+name: k6 Performance Smoke Test
+on:
+  workflow_dispatch:
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  k6:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install k6
+        uses: grafana/setup-k6-action@v1
+      - name: Start backend
+        run: cd backend && npm install && npm start &
+      - name: Wait for backend
+        run: sleep 5
+      - name: Run k6 smoke test
+        run: k6 run tests/performance/product_api_smoke_test.js
